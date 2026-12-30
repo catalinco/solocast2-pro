@@ -1,0 +1,2 @@
+# Lets the logged-in user control the HyperX SoloCast 2 Pro lighting without root.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="03f0", ATTRS{idProduct}=="01c8", TAG+="uaccess"

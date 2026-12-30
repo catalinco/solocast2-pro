@@ -1,0 +1,10 @@
+[Unit]
+Description=HyperX SoloCast 2 Pro lighting
+
+[Service]
+ExecStart=%h/.local/bin/solocast-led run
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

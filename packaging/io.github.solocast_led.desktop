@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SoloCast LED
+Comment=Lighting control for the HyperX SoloCast 2 Pro
+Exec=@BIN@ gui
+Icon=io.github.solocast_led
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=led;rgb;light;microphone;hyperx;solocast;
