@@ -52,30 +52,32 @@ supported.
 Arch Linux and derivatives:
 
 ```bash
-sudo pacman -S --needed rust gtk4 libadwaita alsa-utils pipewire
+sudo pacman -S --needed git rust gtk4 libadwaita alsa-utils pipewire
 ```
 
 Debian and Ubuntu, with Rust from [rustup.rs](https://rustup.rs):
 
 ```bash
-sudo apt install build-essential libadwaita-1-dev alsa-utils pipewire-bin
+sudo apt install git build-essential libadwaita-1-dev alsa-utils pipewire-bin
 ```
 
 You need at least Rust 1.89, GTK 4.10 and libadwaita 1.4. The Audio tab and the VU meter
 use `amixer` from alsa-utils, and `pw-dump` and `pw-record` from PipeWire.
 
-### 2. Run the installer
+### 2. Download and run the installer
 
-From the project folder, without `sudo`:
+Run it without `sudo`:
 
 ```bash
+git clone https://github.com/catalinco/solocast2-pro.git
+cd solocast2-pro
 ./install.sh
 ```
 
 It builds the app and installs it into your home folder. It asks for your password once,
 to add a udev rule that lets you control the light without root.
 
-To update, run it again from the newer source. To remove everything except your settings:
+To update, run `git pull` and then `./install.sh` again. To remove everything except your settings:
 
 ```bash
 ./install.sh --uninstall
