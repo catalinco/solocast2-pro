@@ -1,27 +1,129 @@
-# solocast-led
+# SoloCast LED
 
-Lighting and volume control for the **HyperX SoloCast 2 Pro** microphone on Linux:
-a small GTK4 window, a command line, and an optional background service.
+Control the lighting and volume of the **HyperX SoloCast 2 Pro** microphone on Linux.
+Pick an effect, save it to the microphone, and it stays there after you close the app
+or plug the microphone into another computer.
 
-Unofficial; not affiliated with or endorsed by HyperX or HP. Only the
-SoloCast 2 Pro (`03f0:01c8`) is supported.
+| Audio | Lights | Settings |
+| --- | --- | --- |
+| ![Audio tab](assets/screenshots/audio.png) | ![Lights tab](assets/screenshots/lights.png) | ![Settings tab](assets/screenshots/settings.png) |
+
+Unofficial; not affiliated with or endorsed by HyperX or HP. Only the SoloCast 2 Pro
+(USB ID `03f0:01c8`) is supported.
+
+## Features
+
+- **10 lighting effects**, plus off, with color, brightness, speed and direction where
+  they apply
+- **Save to microphone**, so the lighting stays without the app
+- **VU meter** that lights up with your voice
+- **Audio controls:** microphone gain, mute and live level; headphone volume and mute
+- **Software or hardware control:** let the app drive the light, or let the microphone
+  play its stored effect
+- **Background service** that keeps any effect running after you close the window
+- **Command line** for scripts and shortcuts
+
+### Effects
+
+| Effect | Command-line name | Can be saved to the microphone |
+| --- | --- | --- |
+| Off | `off` | Yes |
+| Solid | `static` | Yes, with color and brightness |
+| Cycle | `cycle` | Yes, with speed |
+| Surging Waves | `surging-waves` | Yes, with speed; "Up" direction only |
+| Mirror Wave | `mirror-wave` | Yes, with speed and direction |
+| VU Meter | `vu-meter` | Yes |
+| Blinking | `blinking` | No |
+| Gradual | `gradual` | No |
+| Wave | `wave` | No |
+| Flicker | `flicker` | No |
+| Scanner | `scanner` | No |
+
+Apart from Off and Solid, effects are always saved at full brightness. Effects that
+cannot be saved need the window or the background service.
+
+NGENUITY's monitoring mix, equalizer, noise reduction, compressor and limiter are not
+supported.
 
 ## Install
 
-Needs Rust 1.89+, GTK 4.10+ and libadwaita 1.4+. The Audio tab and the VU meter
-also use `amixer` (alsa-utils) and PipeWire's `pw-dump` and `pw-record`.
+### 1. Install the requirements
+
+Arch Linux and derivatives:
 
 ```bash
-# Arch:           sudo pacman -S --needed rust gtk4 libadwaita alsa-utils pipewire
-# Debian/Ubuntu:  sudo apt install libadwaita-1-dev alsa-utils pipewire-bin, plus Rust from rustup.rs
+sudo pacman -S --needed rust gtk4 libadwaita alsa-utils pipewire
+```
+
+Debian and Ubuntu, with Rust from [rustup.rs](https://rustup.rs):
+
+```bash
+sudo apt install build-essential libadwaita-1-dev alsa-utils pipewire-bin
+```
+
+You need at least Rust 1.89, GTK 4.10 and libadwaita 1.4. The Audio tab and the VU meter
+use `amixer` from alsa-utils, and `pw-dump` and `pw-record` from PipeWire.
+
+### 2. Run the installer
+
+From the project folder, without `sudo`:
+
+```bash
 ./install.sh
 ```
 
-Everything goes into your home folder except one udev rule, which lets the
-logged-in user control the light without root. `./install.sh --uninstall`
-removes it all again.
+It builds the app and installs it into your home folder. It asks for your password once,
+to add a udev rule that lets you control the light without root.
 
-To run from the source folder instead, install only the rule:
+To update, run it again from the newer source. To remove everything except your settings:
+
+```bash
+./install.sh --uninstall
+```
+
+## Run
+
+Open **SoloCast LED** from your app menu, or start it from a terminal:
+
+```bash
+solocast-led gui
+```
+
+If the command is not found, add `~/.local/bin` to your `PATH`.
+
+### Keep your lighting after closing the app
+
+There are two ways:
+
+- **Save it to the microphone.** Choose an effect in **Lights** and click **Save**. This
+  replaces the effect stored in the microphone. With the control mode set to **Hardware**
+  in **Settings**, changes show up only after you save them.
+- **Use the background service.** It works with every effect, but only on this computer.
+  Turn on **Run in the background** in **Settings**, or run:
+
+  ```bash
+  systemctl --user enable --now solocast-led.service
+  ```
+
+### Command line
+
+```bash
+solocast-led set static --color ff8000 --brightness 60
+solocast-led set wave --color 00ff80 --period 1.5     # seconds per cycle
+solocast-led set mirror-wave --period 3 --reverse     # center in
+solocast-led save          # store the current effect in the microphone
+solocast-led set default   # hardware control: the microphone's stored effect
+solocast-led status        # show the settings
+solocast-led run           # control the light until Ctrl+C, without the service
+```
+
+`set` changes the light only while the window, the service or `solocast-led run` is
+active. Run `solocast-led set --help` for all options. Settings are stored in
+`~/.config/solocast-led/config.toml`.
+
+### Run without installing
+
+The udev rule is still needed once:
 
 ```bash
 sudo install -Dm644 packaging/70-solocast-led.rules -t /etc/udev/rules.d/
@@ -30,63 +132,35 @@ sudo udevadm trigger --action=change --subsystem-match=hidraw
 cargo run --release -- gui
 ```
 
-## Use
-
-Open **SoloCast LED** from the app menu, or run `solocast-led gui`:
-
-- **Audio:** microphone gain, mute and live level; headphone volume and mute.
-- **Lights:** effect, color, brightness, speed and direction.
-  **Save to microphone** stores Off, Solid, Cycle, Surging Waves (up), Mirror Wave or VU
-  Meter in the microphone, which then plays it without this app, on any computer.
-  All but Off and Solid are stored at full brightness.
-- **Settings:** software or hardware control, background service, firmware version.
-
-The monitoring mix, equalizer and voice effects of NGENUITY are not supported.
-
-Changes apply immediately. The microphone returns to its own lighting when nothing controls it,
-so the effect lasts while the window is open, or permanently with the service:
-
-```bash
-systemctl --user enable --now solocast-led.service
-```
-
-The window has a switch for the same thing.
-
-From the command line:
-
-```bash
-solocast-led set static --color ff8000 --brightness 60
-solocast-led set wave --color 00ff80 --period 1.5
-solocast-led set mirror-wave --period 3 --reverse   # center in
-solocast-led save            # store the current effect in the microphone
-solocast-led set default     # the microphone's own lighting
-solocast-led status
-solocast-led run             # control the light until Ctrl+C, no service needed
-```
-
-Modes: `default`, `off`, `static`, `blinking`, `gradual`, `wave`, `flicker`,
-`scanner`, `cycle`, `surging-waves`, `mirror-wave`, `vu-meter`. The VU meter listens to
-the microphone while it is active; audio is only measured, never stored. Settings live in `~/.config/solocast-led/config.toml`.
-
-For a build without the window or GTK: `cargo build --release --no-default-features`.
+For a command-line-only build without GTK, use
+`cargo build --release --no-default-features`.
 
 ## Troubleshooting
 
-**The app says it controls the microphone, but the light stays dark.** NGENUITY can
-leave the brightness at zero. This app resets it when it takes control; if the light
-is still dark, unplug the microphone for a few seconds. A virtual machine that is using the microphone also
-blocks this app until it releases it.
+- **The light stays dark.** Check that the effect is not Off. NGENUITY can also leave the
+  brightness at zero; the app resets it when it takes control. If the light is still dark,
+  unplug the microphone for a few seconds.
+- **The microphone is not found.** A virtual machine that is using the microphone blocks
+  the app. Shut it down or detach the microphone from it.
+- **The Save button is grey.** The microphone cannot store that effect or direction; see
+  the table above.
 
-## Protocol
+## Privacy
 
-Documented at the top of [`src/device.rs`](src/device.rs). Effects use
-live-picture commands only; the microphone's memory is written only when you save.
+The Audio tab and the software VU meter listen to the microphone only while they are in
+use. Audio is measured to get its level, and never stored or sent anywhere.
+
+## How it works
+
+The USB protocol is documented at the top of [`src/device.rs`](src/device.rs). Live
+effects do not touch the microphone's memory; it is written only when you save.
 
 ## Credits
 
-Modes and effects are based on [Linuity](https://github.com/gabrielvictorweb/Linuity)
-by Gabriel Victor (MIT). The protocol was worked out with the help of the
-QuadCast 2 S support in [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB) and
+Several effects are based on [Linuity](https://github.com/gabrielvictorweb/Linuity) by
+Gabriel Victor (MIT). The protocol was worked out from recordings of NGENUITY and with the
+help of the QuadCast 2 S support in
+[OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB) and
 [QuadcastRGB](https://github.com/Ors1mer/QuadcastRGB).
 
 ## License
